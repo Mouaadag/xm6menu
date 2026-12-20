@@ -1,0 +1,4 @@
+module CMDR {
+    umbrella header "CMDR.h"
+    export *
+}
