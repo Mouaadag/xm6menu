@@ -40,7 +40,11 @@ Only the WH-1000XM6 has been tested. Other Sony models may advertise the same co
 There is no prebuilt download: the app is built from source.
 
 ```bash
-git clone --recurse-submodules <repository URL>
+git clone --recurse-submodules https://github.com/Mouaadag/xm6menu.git
+```
+
+```bash
+cd xm6menu
 ```
 
 ```bash

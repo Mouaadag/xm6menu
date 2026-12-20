@@ -34,7 +34,16 @@ Le panneau montre l'état réel du casque : un changement fait sur le casque ou 
 ## Construire
 
 ```bash
-git submodule update --init
+git clone --recurse-submodules https://github.com/Mouaadag/xm6menu.git
+```
+
+```bash
+cd xm6menu
+```
+
+Dans un dépôt déjà cloné sans ses sous-modules, lancer d'abord `git submodule update --init`.
+
+```bash
 scripts/build-libmdr.sh
 scripts/bundle-app.sh XM6Menu XM6Menu
 ```
