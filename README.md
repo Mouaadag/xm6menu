@@ -6,6 +6,13 @@ A small macOS menu bar app to control Sony WH-1000XM6 headphones from a Mac. Son
 
 This is an independent project, not affiliated with Sony. See [Disclaimer](#disclaimer).
 
+<p align="center">
+  <img src="docs/images/panel-light.png" width="300" alt="The XM6Menu panel in light appearance: noise control, listening mode, equalizer, devices, Bluetooth connection">
+  <img src="docs/images/panel-dark.png" width="300" alt="The XM6Menu panel in dark appearance, with ambient sound and a custom equalizer curve">
+</p>
+
+<p align="center"><em>The panel, shown with sample data.</em></p>
+
 ## What it does
 
 A headphones icon in the menu bar opens a panel where you can:
@@ -77,7 +84,7 @@ The build scripts use it as soon as it exists and say so in their output. On the
 
 ## Looking at the panel without headphones
 
-`XM6Menu --preview <scenario> [--dark]` opens the panel in a real window with sample data. Try `connected`, `ambient-custom-eq`, `alert`, `yielded`, `not-connected`, `choose-headset` or `crowded`. The last scenario shows eight devices and an alert. When space is tight the settings scroll while the alert and footer remain visible. `XM6Menu --check-layout` checks section widths and four panel heights.
+`XM6Menu --preview <scenario> [--dark]` opens the panel in a real window with sample data. Try `connected`, `ambient-custom-eq`, `alert`, `yielded`, `not-connected`, `choose-headset` or `crowded`. The last scenario shows eight devices and an alert. When space is tight the settings scroll while the alert and footer remain visible. `XM6Menu --check-layout` checks section widths and four panel heights. Adding `--save <file.png>` to `--preview` writes a picture of the panel and quits; the pictures at the top of this page were made that way.
 
 ## Diagnostics
 

@@ -18,7 +18,12 @@ enum Launcher {
         }
         if let index = arguments.firstIndex(of: "--preview"), index + 1 < arguments.count {
             MainActor.assumeIsolated {
-                PanelSnapshots.showPreview(named: arguments[index + 1], dark: arguments.contains("--dark"))
+                var file: String?
+                if let save = arguments.firstIndex(of: "--save"), save + 1 < arguments.count {
+                    file = arguments[save + 1]
+                }
+                PanelSnapshots.showPreview(
+                    named: arguments[index + 1], dark: arguments.contains("--dark"), saveTo: file)
             }
             exit(0)
         }

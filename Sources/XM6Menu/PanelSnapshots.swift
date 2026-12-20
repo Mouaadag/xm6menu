@@ -89,7 +89,7 @@ enum PanelSnapshots {
     /// it only shows in a window that is really on screen: the PNG renders
     /// above leave glass areas blank. Prints the window number, for
     /// `screencapture -l`.
-    static func showPreview(named name: String, dark: Bool) {
+    static func showPreview(named name: String, dark: Bool, saveTo file: String? = nil) {
         guard let scenario = scenarios.first(where: { $0.name == name }) else {
             print("Unknown scenario. Known: \(scenarios.map(\.name).joined(separator: ", "))")
             return
@@ -126,11 +126,59 @@ enum PanelSnapshots {
         window.setContentSize(host.fittingSize)
         window.center()
         window.level = .floating
+        var backing: NSWindow?
+        if file != nil {
+            // The menu bar panel has no title bar: no buttons, no empty strip.
+            host.safeAreaRegions = []
+            for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+                window.standardWindowButton(button)?.isHidden = true
+            }
+            window.setContentSize(host.fittingSize)
+            window.center()
+            // The panel is translucent: a plain window behind it keeps
+            // whatever is on the desktop out of the picture.
+            let plain = NSWindow(
+                contentRect: window.frame.insetBy(dx: -60, dy: -60), styleMask: [.borderless],
+                backing: .buffered, defer: false)
+            plain.backgroundColor = NSColor(white: dark ? 0.16 : 0.9, alpha: 1)
+            plain.level = .floating
+            plain.orderFront(nil)
+            backing = plain
+        }
         window.makeKeyAndOrderFront(nil)
         application.activate(ignoringOtherApps: true)
         print("window \(window.windowNumber)")
         fflush(stdout)
+        if let file {
+            // No keyboard focus ring in the picture.
+            window.makeFirstResponder(nil)
+            // Leave the window server time to draw the glass effects.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                let saved = save(window, to: file)
+                print(saved ? "saved \(file)" : "could not save \(file)")
+                backing?.close()
+                exit(saved ? 0 : 1)
+            }
+        }
         application.run()
+    }
+
+    /// Saves a picture of one of the app's own windows as the screen shows
+    /// it, glass effects included. ScreenCaptureKit would need the Screen
+    /// Recording permission; the older call does not for the app's own
+    /// windows, and current SDKs only leave it reachable by name.
+    private static func save(_ window: NSWindow, to file: String) -> Bool {
+        typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+        guard let symbol = dlsym(dlopen(nil, RTLD_NOW), "CGWindowListCreateImage") else { return false }
+        let capture = unsafeBitCast(symbol, to: Capture.self)
+        let onlyThisWindow: UInt32 = 1 << 3
+        let withoutShadowAtFullResolution: UInt32 = (1 << 0) | (1 << 3)
+        guard
+            let image = capture(.null, onlyThisWindow, UInt32(window.windowNumber), withoutShadowAtFullResolution)?
+                .takeRetainedValue(),
+            let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+        else { return false }
+        return (try? data.write(to: URL(fileURLWithPath: file))) != nil
     }
 
     /// Development aid: `XM6Menu --check-layout` measures the width each

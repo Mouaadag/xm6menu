@@ -4,6 +4,13 @@
 
 Une petite application de barre de menus pour piloter un casque Sony WH-1000XM6 depuis un Mac. Sony ne propose son application (Sound Connect) que sur téléphone ; XM6Menu en reprend l'essentiel.
 
+<p align="center">
+  <img src="docs/images/panel-light.png" width="300" alt="Le panneau de XM6Menu en apparence claire : contrôle du bruit, mode d'écoute, égaliseur, appareils, connexion Bluetooth">
+  <img src="docs/images/panel-dark.png" width="300" alt="Le panneau de XM6Menu en apparence sombre, avec le son ambiant et une courbe d'égaliseur personnalisée">
+</p>
+
+<p align="center"><em>Le panneau, affiché avec des données d'exemple.</em></p>
+
 ## Ce que fait l'application
 
 Une icône de casque dans la barre de menus ouvre un panneau qui permet de :
@@ -60,7 +67,7 @@ Ce menu utilise les services Bluetooth déjà connus de macOS. Si le casque reno
 
 `XM6Menu --preview <scénario> [--dark]` ouvre le panneau dans une vraie fenêtre, avec des données d'exemple (scénarios : `connected`, `ambient-custom-eq`, `alert`, `yielded`, `not-connected`, `choose-headset`, `crowded`...). C'est la seule façon fidèle de juger le visuel : les effets de verre (Liquid Glass) sont dessinés par le système à l'écran, et les images de `--snapshots` les laissent en blanc.
 
-Le panneau fait défiler les réglages lorsque la place manque. Les confirmations et les boutons du bas restent visibles. Le scénario `crowded` simule huit appareils et une alerte. `XM6Menu --check-layout` contrôle les largeurs et quatre hauteurs de panneau.
+Le panneau fait défiler les réglages lorsque la place manque. Les confirmations et les boutons du bas restent visibles. Le scénario `crowded` simule huit appareils et une alerte. `XM6Menu --check-layout` contrôle les largeurs et quatre hauteurs de panneau. Ajouter `--save <fichier.png>` à `--preview` enregistre une image du panneau puis quitte ; les images en haut de cette page ont été faites ainsi.
 
 ## Signature stable
 
