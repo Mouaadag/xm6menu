@@ -1,6 +1,9 @@
 #!/bin/bash
 # Builds the vendored Sony protocol library (libmdr, libmdr-bt) and its one
 # dependency (fmt) as static libraries, and collects them in build/libmdr/lib.
+# CMake downloads fmt (tag 12.1.0) from GitHub. Extra arguments go to the
+# CMake configure step: -DFETCHCONTENT_SOURCE_DIR_FMT=<folder> uses a copy of
+# fmt that is already on disk and needs no network.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -22,7 +25,8 @@ cmake -S "$SRC" -B "$BUILD" \
     -DMDR_BUILD_TESTING=OFF \
     -DMDR_BUILD_SHARED=OFF \
     -DMDR_BUILD_CODEGEN=OFF \
-    -DMDR_BUILD_WITH_IPO=OFF
+    -DMDR_BUILD_WITH_IPO=OFF \
+    "$@"
 
 cmake --build "$BUILD" --target mdr mdr-bt --parallel
 

@@ -35,9 +35,23 @@ The panel shows the real state of the headphones: a change made on the headphone
 
 Only the WH-1000XM6 has been tested. Other Sony models may advertise the same control service.
 
+## Install with Homebrew
+
+```bash
+brew install mouaadag/tap/xm6menu
+```
+
+```bash
+xm6menu
+```
+
+The first command downloads the sources and builds the app on your Mac: it needs Xcode and takes a couple of minutes. The second copies `XM6Menu.app` to `/Applications` and starts it. On first launch, macOS asks for Bluetooth access.
+
+To update, run `brew upgrade xm6menu`, then `xm6menu` again. macOS asks for Bluetooth access again after each update, because an app built this way has no stable signature.
+
 ## Build and install
 
-There is no prebuilt download: the app is built from source.
+There is no prebuilt download. Homebrew, above, builds the app from source for you; the steps below do the same by hand.
 
 ```bash
 git clone --recurse-submodules https://github.com/Mouaadag/xm6menu.git

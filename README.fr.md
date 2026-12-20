@@ -31,6 +31,22 @@ Le panneau montre l'état réel du casque : un changement fait sur le casque ou 
 - Xcode (outils en ligne de commande Swift) ;
 - CMake.
 
+## Installer avec Homebrew
+
+```bash
+brew install mouaadag/tap/xm6menu
+```
+
+```bash
+xm6menu
+```
+
+La première commande télécharge les sources et construit l'application sur le Mac : il faut Xcode, et compter une à deux minutes. La seconde copie `XM6Menu.app` dans `/Applications` et la lance. Au premier lancement, macOS demande l'accès au Bluetooth.
+
+Pour mettre à jour : `brew upgrade xm6menu`, puis de nouveau `xm6menu`. macOS redemande l'accès au Bluetooth après chaque mise à jour, car une application construite ainsi n'a pas de signature stable.
+
+Il n'existe pas de téléchargement tout fait. Les sections suivantes décrivent la même construction, à la main.
+
 ## Construire
 
 ```bash

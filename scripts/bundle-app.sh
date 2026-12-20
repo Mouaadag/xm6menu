@@ -2,6 +2,9 @@
 # Builds a SwiftPM executable product and wraps it in a signed .app bundle.
 # Usage: scripts/bundle-app.sh <product> <AppName>
 # Reads Resources/<AppName>-Info.plist, writes build/<AppName>.app.
+# XM6_SWIFT_FLAGS: extra flags for "swift build" (a package manager that
+# builds inside its own sandbox needs --disable-sandbox).
+# XM6_SIGN_IDENTITY: name of the signing certificate; "-" for ad hoc.
 set -euo pipefail
 
 if [ $# -ne 2 ]; then
@@ -23,8 +26,9 @@ if [ ! -f build/libmdr/lib/libmdr.a ]; then
     exit 1
 fi
 
-swift build -c release --product "$PRODUCT"
-BIN_DIR=$(swift build -c release --show-bin-path)
+# Deliberately unquoted: the variable holds a list of flags.
+swift build ${XM6_SWIFT_FLAGS:-} -c release --product "$PRODUCT"
+BIN_DIR=$(swift build ${XM6_SWIFT_FLAGS:-} -c release --show-bin-path)
 
 APP="build/$APP_NAME.app"
 rm -rf "$APP"
@@ -36,9 +40,13 @@ cp "$PLIST" "$APP/Contents/Info.plist"
 # the signature then stays the same from one build to the next, and macOS
 # keeps the Bluetooth permission. Without it, fall back to an ad-hoc
 # signature: enough to run locally, but macOS asks again for the Bluetooth
-# permission after each rebuild. See the README, "Signature stable".
+# permission after each rebuild. See the README, "Keeping the Bluetooth
+# permission across rebuilds".
 SIGN_IDENTITY="${XM6_SIGN_IDENTITY:-XM6Menu Local Signing}"
-if security find-identity -p codesigning 2>/dev/null | grep -qF "\"$SIGN_IDENTITY\"" \
+if [ "$SIGN_IDENTITY" = "-" ]; then
+    codesign --force --sign - "$APP"
+    echo "Signed ad hoc, as asked"
+elif security find-identity -p codesigning 2>/dev/null | grep -qF "\"$SIGN_IDENTITY\"" \
     && codesign --force --sign "$SIGN_IDENTITY" "$APP" 2>/dev/null; then
     echo "Signed with \"$SIGN_IDENTITY\""
 else
