@@ -1,6 +1,6 @@
 # Publier le dépôt en open source
 
-Rien n'est publié tant que ces étapes ne sont pas faites : le dépôt est local, sans dépôt distant.
+Le dépôt est en ligne depuis le 2026-12-20 : https://github.com/Mouaadag/xm6menu. La recette Homebrew est dans un second dépôt, https://github.com/Mouaadag/homebrew-tap, depuis le 2026-12-21.
 
 ## Ce qui est déjà prêt
 
@@ -33,63 +33,23 @@ MIT est permissive : chacun peut réutiliser le code, y compris dans un produit 
 
 `docs/superpowers/` (conception et plan) et `docs/manual-checks.md` décrivent comment le projet a été construit, en français. Ils peuvent être publiés tels quels ou retirés ; ils ne contiennent pas de donnée personnelle.
 
-## Publier sur GitHub
+## Ce qui est en ligne
 
-Ces étapes supposent un compte GitHub. Remplacer `<pseudo>` par le nom du compte.
-
-### Étape 1 : vérifier la branche `public`
-
-Elle existe déjà. Elle doit contenir un seul commit :
-
-```bash
-git log --oneline public
-```
-
-Si le code a changé depuis sa création, la mettre à jour d'abord (voir « Mettre à jour la branche `public` » plus bas).
-
-### Étape 2 : créer le dépôt et pousser
-
-Créer un dépôt vide sur https://github.com/new (sans README ni licence, ils existent déjà), puis :
-
-```bash
-git remote add origin https://github.com/<pseudo>/xm6menu.git
-```
-
-Pousser la branche `public` sous le nom `main` du dépôt distant :
-
-```bash
-git push -u origin public:main
-```
+- `Mouaadag/xm6menu` : la branche locale `public`, poussée sous le nom `main`. Les versions sont des étiquettes (`v1.0.0`) posées sur cette branche.
+- `Mouaadag/homebrew-tap` : la recette `Formula/xm6menu.rb`, qui construit l'application depuis une étiquette du premier dépôt.
 
 Ne jamais pousser `main`, `feat/xm6-menu` ni `docs/conception` : ils portent l'ancien historique.
 
-### Étape 3 : vérifier la page du dépôt
-
-Sur GitHub, l'onglet des commits ne doit montrer qu'un commit, et le dossier `vendor/SonyHeadphonesClient` doit apparaître comme un lien vers le dépôt de la bibliothèque.
-
-### Étape 4 : vérifier depuis une copie neuve
-
-```bash
-git clone --recurse-submodules https://github.com/<pseudo>/xm6menu.git /tmp/xm6menu-check
-```
-
-Puis, dans cette copie, `scripts/build-libmdr.sh` et `swift test` doivent réussir. C'est la preuve qu'un inconnu peut construire le projet.
-
-### Étape 5 : présenter le dépôt
-
-- Description et sujets (« topics ») sur la page GitHub : `macos`, `menu-bar`, `sony`, `wh-1000xm6`, `swiftui`.
-- Une capture d'écran du panneau dans le README aide beaucoup ; la prendre sur des données d'exemple avec `XM6Menu --preview connected`, pas sur ses propres appareils.
-
 ## Mettre à jour la branche `public`
 
-Après de nouveaux changements sur la branche de travail (ici `main`, une fois le travail fusionné), reporter l'état des fichiers sur `public` par un commit de plus :
+Après de nouveaux changements sur la branche de travail, reporter l'état des fichiers sur `public` par un commit de plus. Remplacer `<branche>` par le nom de la branche de travail :
 
 ```bash
 git checkout public
 ```
 
 ```bash
-git restore --source=main --staged --worktree .
+git restore --source=<branche> --staged --worktree .
 ```
 
 ```bash
@@ -97,14 +57,45 @@ git commit -m "Describe the change"
 ```
 
 ```bash
-git checkout main
+git checkout <branche>
 ```
 
-Puis `git push origin public:main`. La branche `public` ne reçoit ainsi que des états de fichiers, jamais l'ancien historique.
+Puis `git push origin public:main`. La branche `public` ne reçoit ainsi que des états de fichiers, jamais l'ancien historique. Ne pas recréer `public` à partir de zéro : elle est en ligne, il faudrait forcer le push.
+
+## Publier une nouvelle version
+
+1. Changer `CFBundleShortVersionString` dans `Resources/XM6Menu-Info.plist`, commiter, puis mettre à jour `public` comme ci-dessus.
+2. Poser l'étiquette sur `public` et la pousser avec la branche (ici pour une version 1.0.1) :
+
+```bash
+git tag -a v1.0.1 public -m "XM6Menu 1.0.1"
+```
+
+```bash
+git push origin public:main
+```
+
+```bash
+git push origin v1.0.1
+```
+
+3. Dans la recette, remplacer `tag:` par la nouvelle étiquette et `revision:` par le commit qu'elle désigne :
+
+```bash
+git rev-parse 'v1.0.1^{commit}'
+```
+
+La recette se modifie dans la copie du tap que Homebrew garde sur le Mac (`brew --repository mouaadag/tap` en donne le dossier). Vérifier avec `brew upgrade xm6menu`, puis commiter et pousser depuis ce dossier.
+
+À savoir sur la recette :
+
+- Elle télécharge fmt elle-même, à la version que la bibliothèque Sony demande (étiquette et commit figés dans le bloc `resource`), parce que Homebrew construit sans accès au réseau. Si le sous-module passe à une version de la bibliothèque qui demande un autre fmt, changer ce bloc.
+- Elle donne à SwiftPM le vrai compilateur (`ENV["CC"]`) : la compilation du module C échoue à travers l'enveloppe de compilateur de Homebrew.
+- Elle signe l'application de façon ad hoc. Pour son propre Mac, `scripts/install.sh` reste préférable : avec le certificat local, l'accès Bluetooth est conservé d'une construction à l'autre.
 
 ## Distribuer une application toute faite
 
-Le dépôt ne propose que la construction depuis les sources. Proposer un téléchargement prêt à l'emploi demande un compte Apple Developer payant : sans signature « Developer ID » ni notarisation par Apple, macOS refuse d'ouvrir une application téléchargée. Le certificat local décrit dans le README ne vaut que sur le Mac où il a été créé.
+Le dépôt ne propose que la construction depuis les sources, à la main ou par Homebrew. Proposer un téléchargement prêt à l'emploi demande un compte Apple Developer payant : sans signature « Developer ID » ni notarisation par Apple, macOS refuse d'ouvrir une application téléchargée. Le certificat local décrit dans le README ne vaut que sur le Mac où il a été créé.
 
 ## Une fois publié
 
