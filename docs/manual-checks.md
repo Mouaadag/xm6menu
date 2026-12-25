@@ -186,3 +186,17 @@ Limites connues de cette version :
 
 - un choix fait dans `Choose headphones` ne peut pas être changé depuis l'interface. Pour l'effacer : `defaults delete local.xm6menu "pairedHeadset.WH-1000XM6"`, puis relancer l'application ;
 - après une cession au téléphone suivie d'une veille et d'un réveil sans liaison avec le casque, le retour du casque affiche « Another device took control of the headphones » jusqu'à l'ouverture du panneau, même si le casque avait été éteint entre-temps.
+
+## Une seule copie à la fois, 2026-12-25
+
+Constat : deux copies de l'application tournaient en même temps, l'une connectée, l'autre bloquée sur « Connecting... ». Le casque n'accepte qu'une session de commande, donc elles se la prenaient l'une à l'autre.
+
+Correction : au lancement, l'application prend un verrou sur `~/Library/Application Support/XM6Menu/instance.lock`. Si une autre copie le tient, elle écrit « XM6Menu is already running. » et s'arrête. Le système libère le verrou quand la copie qui le tient s'arrête, même sur un plantage. Les modes qui ne parlent pas au casque (`--preview`, `--check-layout`, `--snapshots`) ne prennent pas le verrou.
+
+Vérifié sur la version installée :
+
+- `open -n /Applications/XM6Menu.app` pendant que l'application tourne : une seule copie reste, la première ;
+- la copie du dossier `build/`, lancée directement : « XM6Menu is already running. », code de sortie 0 ;
+- `--check-layout` pendant que l'application tourne : les 25 contrôles passent.
+
+Limite : une copie plus ancienne, sans verrou, n'est pas vue. C'est le cas de la version 1.0.0 installée par Homebrew tant qu'elle n'est pas mise à jour.

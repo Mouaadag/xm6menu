@@ -27,7 +27,26 @@ enum Launcher {
             }
             exit(0)
         }
-        XM6MenuApp.main()
+
+        // One copy at a time: the headset accepts a single control session,
+        // and two copies would keep taking it from each other. The modes
+        // above never talk to the headset, so they do not take the lock.
+        let lock = InstanceLock.acquire(at: lockFile)
+        if case .heldByAnother = lock {
+            FileHandle.standardError.write(Data("XM6Menu is already running.\n".utf8))
+            exit(0)
+        }
+        // If the lock file cannot be used at all, run anyway: refusing to
+        // start would be worse than the rare double launch.
+        withExtendedLifetime(lock) { XM6MenuApp.main() }
+    }
+
+    private static var lockFile: URL {
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        return support
+            .appendingPathComponent("XM6Menu", isDirectory: true)
+            .appendingPathComponent("instance.lock")
     }
 }
 
